@@ -1,0 +1,16 @@
+{
+  "description": "Triple Confluence Bitget spot paper bot, closed-candle mode with close[1] entry",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "main": "triple_bot.js",
+  "name": "triple-confluence-close-entry",
+  "scripts": {
+    "backtest": "node triple_backtest.js --bars=600",
+    "once": "node triple_bot.js --once",
+    "start": "node triple_bot.js",
+    "test": "node --test"
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,41 @@
+{
+  "dashboardPort": 3001,
+  "feePct": 0,
+  "historyBars": 600,
+  "longOnly": true,
+  "maxOpenPositions": 8,
+  "maxSignalAgeMinutes": 240,
+  "mode": "close-entry",
+  "paperSlipPct": 0,
+  "pollSeconds": 30,
+  "positionSizeUsdt": 100,
+  "strategy": {
+    "arsiLen": 14,
+    "arsiSignalLen": 14,
+    "atrLen": 14,
+    "atrStopMultiple": 1.5,
+    "cardwellFastLen": 9,
+    "cardwellSlowLen": 45,
+    "confluenceWindow": 5,
+    "rr1": 1,
+    "rr2": 2,
+    "rr3": 3,
+    "rsiLen": 14,
+    "structureStopBufferAtr": 0.25,
+    "supertrendAtrLen": 14,
+    "supertrendFactor": 2,
+    "swingLen": 5,
+    "engineLag": 0
+  },
+  "symbols": [
+    "NEARUSDT",
+    "HYPEUSDT",
+    "INJUSDT",
+    "LINKUSDT",
+    "PUMPUSDT",
+    "AEROUSDT",
+    "ONDOUSDT",
+    "UNIUSDT"
+  ],
+  "timeframe": "4h"
+}

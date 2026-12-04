@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triple Confluence Paper Bot</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
+    h1 { font-size: 24px; } h2 { font-size: 18px; margin-top: 28px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 8px; border-bottom: 1px solid #334155; text-align: left; }
+    .muted { color: #94a3b8; } .buy { color: #34d399; font-weight: 700; }
+    code { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <h1>Triple Confluence Paper Bot</h1>
+  <div id="summary" class="card">Memuat…</div>
+  <h2>Scan terakhir</h2>
+  <div class="card"><table id="scan"></table></div>
+  <h2>Posisi paper terbuka</h2>
+  <div class="card"><table id="positions"></table></div>
+  <h2>Trade selesai</h2>
+  <div class="card"><table id="trades"></table></div>
+  <script>
+    const fmt = (v) => v === null || v === undefined ? '-' : Number(v).toLocaleString('id-ID', { maximumFractionDigits: 8 });
+    const time = (v) => v ? new Date(v).toLocaleString('id-ID') : '-';
+    function table(id, headers, rows) {
+      document.getElementById(id).innerHTML =
+        '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>' +
+        (rows.length ? rows.join('') : `<tr><td colspan="${headers.length}" class="muted">Belum ada data</td></tr>`);
+    }
+    async function load() {
+      const token = new URLSearchParams(location.search).get('token');
+      const res = await fetch('/api/state' + (token ? `?token=${encodeURIComponent(token)}` : ''));
+      const { config, state } = await res.json();
+      document.getElementById('summary').innerHTML =
+        `Mode <code>${config.mode}</code> · timeframe <code>${config.timeframe}</code> · ` +
+        `${config.positionSizeUsdt} USDT/posisi · scan terakhir ${time(state.lastScanAt)}`;
+      table('scan', ['Pair','Harga','Signal','Bull ages','Swing high','Aksi'],
+        state.scanRows.map(r => `<tr><td>${r.symbol}</td><td>${fmt(r.price)}</td>` +
+          `<td class="${r.signal === 'BUY' ? 'buy' : ''}">${r.signal || '-'}</td>` +
+          `<td>${(r.bullAges || []).join('/')}</td><td>${fmt(r.swingHigh)}</td><td>${r.action || '-'}</td></tr>`));
+      table('positions', ['Pair','Entry','SL','TP1','TP3','BE','Harga terakhir'],
+        state.positions.map(p => `<tr><td>${p.symbol}</td><td>${fmt(p.entryPrice)}</td><td>${fmt(p.stopLoss)}</td>` +
+          `<td>${fmt(p.tp1)}</td><td>${fmt(p.tp3)}</td><td>${p.breakeven ? 'Ya' : 'Belum'}</td><td>${fmt(p.lastPrice)}</td></tr>`));
+      table('trades', ['Pair','Entry','Exit','Alasan','PnL USDT','R'],
+        state.trades.map(t => `<tr><td>${t.symbol}</td><td>${fmt(t.entryPrice)}</td><td>${fmt(t.exitPrice)}</td>` +
+          `<td>${t.reason}</td><td>${fmt(t.pnlUsdt)}</td><td>${fmt(t.r)}</td></tr>`));
+    }
+    load(); setInterval(load, 15000);
+  </script>
+</body>
+</html>
